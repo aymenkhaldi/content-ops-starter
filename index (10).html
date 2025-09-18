@@ -1,0 +1,482 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تسوق أفضل الصفقات على AliExpress مع مجموعة واسعة من المنتجات الإلكترونية، الأزياء، والمنزل بأسعار مخفضة.">
+    <meta name="keywords" content="AliExpress, تسوق عبر الإنترنت, صفقات, إلكترونيات, أزياء, منتجات منزلية, عروض">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="AliExpress Best Deals — أفضل الصفقات">
+    <meta property="og:description" content="اكتشف أفضل العروض على الإلكترونيات، الأزياء، والمنتجات المنزلية على AliExpress. تسوق الآن واستمتع بأسعار مخفضة!">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=400&q=80">
+    <meta property="og:url" content="https://yourwebsite.com">
+    <meta property="og:type" content="website">
+    <title>AliExpress Best Deals — تسوق أفضل الصفقات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background-color: #121212;
+            color: #d0d0d0;
+        }
+        header {
+            background-color: #ff6600;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: background-color 0.3s;
+        }
+        body.dark-mode header {
+            background-color: #b34700;
+        }
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            transition: color 0.3s;
+        }
+        body.dark-mode .logo {
+            color: #e0e0e0;
+        }
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 4px;
+            background-color: #fff;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode .search-bar input {
+            background-color: #2a2a2a;
+            color: #d0d0d0;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=400&q=80') center/cover;
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+            transition: background-color 0.3s;
+        }
+        .btn {
+            background-color: #ff6600;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s;
+            touch-action: manipulation;
+            pointer-events: auto;
+        }
+        body.dark-mode .btn {
+            background-color: #d94f00;
+        }
+        .btn:hover {
+            background-color: #e55a00;
+        }
+        body.dark-mode .btn:hover {
+            background-color: #b34700;
+        }
+        .cart-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            background-color: #fff;
+            color: #ff6600;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        body.dark-mode .cart-count {
+            background-color: #2a2a2a;
+            color: #ff9933;
+        }
+        .cart-icon {
+            font-size: 1.2rem;
+        }
+        .products {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .products h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+            transition: color 0.3s;
+        }
+        body.dark-mode .products h2 {
+            color: #d0d0d0;
+        }
+        .category-nav {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .category-btn {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s, color 0.3s;
+            touch-action: manipulation;
+            pointer-events: auto;
+        }
+        body.dark-mode .category-btn {
+            background-color: #2a2a2a;
+            color: #d0d0d0;
+        }
+        .category-btn:hover {
+            background-color: #ff6600;
+            color: white;
+        }
+        body.dark-mode .category-btn:hover {
+            background-color: #d94f00;
+        }
+        .category-btn.active {
+            background-color: #ff6600;
+            color: white;
+        }
+        body.dark-mode .category-btn.active {
+            background-color: #d94f00;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, background-color 0.3s;
+        }
+        body.dark-mode .product-card {
+            background: #1e1e1e;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .product-info {
+            padding: 1rem;
+        }
+        .product-info h3 {
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+        body.dark-mode .product-info h3 {
+            color: #d0d0d0;
+        }
+        .price {
+            font-size: 1.2rem;
+            color: #ff6600;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+        body.dark-mode .price {
+            color: #ff9933;
+        }
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            margin-left: 0.5rem;
+            transition: color 0.3s;
+        }
+        body.dark-mode .original-price {
+            color: #666;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6600;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+            display: block;
+        }
+        body.dark-mode .loader {
+            border-color: #2a2a2a;
+            border-top-color: #ff9933;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        body.dark-mode .toast {
+            background-color: #1e1e1e;
+            color: #d0d0d0;
+        }
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark-mode footer {
+            background-color: #1a1a1a;
+            color: #d0d0d0;
+        }
+        .mode-toggle {
+            background: none;
+            border: 1px solid white;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: border-color 0.3s, color 0.3s;
+            touch-action: manipulation;
+            pointer-events: auto;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            font-size: 1.1rem;
+        }
+        body.dark-mode .mode-toggle {
+            border-color: #d0d0d0;
+            color: #d0d0d0;
+        }
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .search-bar {
+                margin: 0;
+                order: -1;
+            }
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+                align-items: stretch;
+            }
+            .cart-btn, .mode-toggle {
+                width: 100%;
+                justify-content: center;
+                padding: 0.8rem;
+                font-size: 1.1rem;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .category-nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🛒 AliExpress Best Deals</div>
+            <div class="search-bar">
+                <input type="search" placeholder="ابحث عن منتجات..." aria-label="ابحث عن منتجات في AliExpress">
+            </div>
+            <div class="nav-buttons">
+                <button class="btn cart-btn" aria-label="عرض السلة (0 عناصر)" role="button">🛒 السلة <span class="cart-count">0</span></button>
+                <button class="mode-toggle" aria-label="تفعيل الوضع الليلي" role="button" onclick="toggleDarkMode()">🌙 الوضع الليلي</button>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>أفضل الصفقات على AliExpress</h1>
+        <p>اكتشف آلاف المنتجات بأسعار مذهلة اليوم!</p>
+        <a href="#products" class="btn">تسوق الآن</a>
+    </section>
+
+    <main id="products" class="products">
+        <h2>المنتجات المميزة</h2>
+        <nav class="category-nav">
+            <button class="category-btn active" data-category="all">الكل</button>
+            <button class="category-btn" data-category="electronics">إلكترونيات</button>
+            <button class="category-btn" data-category="fashion">أزياء</button>
+            <button class="category-btn" data-category="home">منزل</button>
+        </nav>
+        <div class="loader"></div>
+        <div class="grid">
+            <article class="product-card" data-category="electronics">
+                <img src="https://images.unsplash.com/photo-1590658268034-6bfcd60d68a6?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="سماعات لاسلكية بيضاء حديثة بتقنية البلوتوث مع عزل صوتي" loading="lazy">
+                <div class="product-info">
+                    <h3>سماعات لاسلكية عالية الجودة</h3>
+                    <p class="price">99 ريال <span class="original-price">199 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="سماعات لاسلكية عالية الجودة">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="fashion">
+                <img src="https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="حقيبة يد نسائية أنيقة من الجلد الأسود مع تصميم عصري" loading="lazy">
+                <div class="product-info">
+                    <h3>حقيبة يد أنيقة</h3>
+                    <p class="price">49 ريال <span class="original-price">99 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="حقيبة يد أنيقة">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="electronics">
+                <img src="https://images.unsplash.com/photo-1610986603166-f052077949a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="ساعة ذكية سوداء مع شاشة تعمل باللمس وتتبع اللياقة البدنية" loading="lazy">
+                <div class="product-info">
+                    <h3>ساعة ذكية متعددة الوظائف</h3>
+                    <p class="price">149 ريال <span class="original-price">299 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="ساعة ذكية متعددة الوظائف">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="electronics">
+                <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="كاميرا هاتف إضافية بدقة عالية مع عدسة احترافية" loading="lazy">
+                <div class="product-info">
+                    <h3>كاميرا هاتف إضافية</h3>
+                    <p class="price">79 ريال <span class="original-price">159 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="كاميرا هاتف إضافية">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="fashion">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="مكواة شعر احترافية بتقنية السيراميك لتصفيف الشعر بسلاسة" loading="lazy">
+                <div class="product-info">
+                    <h3>مكواة شعر احترافية</h3>
+                    <p class="price">69 ريال <span class="original-price">139 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="مكواة شعر احترافية">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="electronics">
+                <img src="https://images.unsplash.com/photo-1600585152915-d208bec867a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="لوحة مفاتيح ميكانيكية ملونة بإضاءة RGB قابلة للتخصيص" loading="lazy">
+                <div class="product-info">
+                    <h3>لوحة مفاتيح ميكانيكية</h3>
+                    <p class="price">119 ريال <span class="original-price">249 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="لوحة مفاتيح ميكانيكية">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="home">
+                <img src="https://images.unsplash.com/photo-1571175443453-c79283a9d949?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="مصباح ذكي متغير الألوان مع تحكم ذكي عبر التطبيق" loading="lazy">
+                <div class="product-info">
+                    <h3>مصباح ذكي متغير الألوان</h3>
+                    <p class="price">89 ريال <span class="original-price">179 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="مصباح ذكي متغير الألوان">أضف إلى السلة</button>
+                </div>
+            </article>
+            <article class="product-card" data-category="fashion">
+                <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=250&h=200&q=80" alt="حذاء رياضي أبيض مريح للرجال والنساء بتصميم عصري" loading="lazy">
+                <div class="product-info">
+                    <h3>حذاء رياضي مريح</h3>
+                    <p class="price">129 ريال <span class="original-price">259 ريال</span></p>
+                    <button class="btn add-to-cart" data-product="حذاء رياضي مريح">أضف إلى السلة</button>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AliExpress Best Deals. جميع الحقوق محفوظة. | <a href="#" style="color: #ff6600;">سياسة الخصوصية</a></p>
+    </footer>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
